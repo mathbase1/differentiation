@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Polynomials – Differentiation & Gradients from Graphs</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script id="MathJax-script" async
+          src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root{
+      --accent:#6a5cff; --accent2:#00c2ff; --ink:#0f172a; --muted:#55607a;
+      --success:#2e7d32; --error:#e53935; --surface:#ffffff; --field-w:10.8rem;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,sans-serif;
+      margin:0;color:var(--ink);
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #dfe8ff, transparent 60%),
+        radial-gradient(1200px 600px at 110% 10%, #ccfbff, transparent 60%),
+        linear-gradient(180deg,#f5f8ff 0%, #f0fbff 50%, #eef3ff 100%);
+      min-height:100vh; overflow-x:hidden;
+    }
+    h1{
+      margin:0.5rem 0 0.2rem;text-align:center;
+      font-size:1.42rem;font-weight:900;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      letter-spacing:.2px
+    }
+    p.lede{max-width:980px;margin:0.15rem auto 0.4rem;text-align:center;color:#1f2a44}
+
+    .logo{
+      position:absolute;top:10px;left:10px;width:96px;height:96px;border-radius:14px;
+      box-shadow:0 6px 18px rgba(0,0,0,.15);
+      background:#fff;border:1px solid rgba(106,92,255,.25);
+      display:grid;place-items:center;overflow:hidden
+    }
+    .logo svg{width:92px;height:92px}
+
+    .topbar{
+      max-width:980px;margin:0.1rem auto 0.4rem;display:flex;gap:0.6rem;
+      justify-content:space-between;align-items:center;padding:0 0.6rem
+    }
+    .badge{
+      background:#fff;border:1px solid rgba(106,92,255,.25);border-radius:14px;
+      padding:0.35rem 0.55rem;font-weight:800;min-width:110px;text-align:center;
+      box-shadow:0 3px 10px rgba(106,92,255,.08)
+    }
+    .badge small{display:block;font-weight:600;color:var(--muted);margin-top:2px;font-size:.8rem}
+    .fsBtn{
+      border:1px solid rgba(0,194,255,.5);background:linear-gradient(180deg,#ffffff,#f3fcff);
+      border-radius:12px;padding:.45rem .7rem;font-weight:900;cursor:pointer;color:#0b3d4a;
+      box-shadow:0 3px 10px rgba(0,194,255,.15)
+    }
+
+    .card{
+      max-width:980px;margin:0.25rem auto;background:var(--surface);border-radius:16px;
+      border:2px solid rgba(106,92,255,.35);
+      box-shadow:0 12px 28px rgba(106,92,255,.12), 0 6px 14px rgba(0,0,0,.06);
+      padding:0.8rem
+    }
+    .titleRow{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+    .qTitle{font-size:1.08rem;font-weight:900;color:#2c3477;margin:0.05rem 0}
+    .qMeta{color:var(--muted);font-size:.93rem}
+    .statement{font-size:0.98rem;margin:0.4rem 0 0.5rem}
+
+    details{border:1px solid rgba(106,92,255,.3);border-radius:12px;margin:0.35rem 0;background:#fbfcff}
+    summary{cursor:pointer;font-weight:900;color:#2c3477;padding:0.5rem 0.7rem;list-style:none}
+    summary::-webkit-details-marker{display:none}
+    .hint{padding:0 0.8rem 0.7rem;font-size:.92rem;color:#1f2a44}
+
+    .io{display:grid;gap:0.6rem;margin-top:0.35rem}
+    .row{display:grid;grid-template-columns:1.2fr auto auto auto 1fr;align-items:center;gap:.45rem}
+    .row label{font-weight:900;color:#1f2a44}
+    .unit{
+      background:linear-gradient(180deg,#eef4ff,#f7fbff);
+      border:1px solid rgba(0,194,255,.35);
+      color:#173a56;border-radius:10px;padding:0.3rem 0.55rem;font-weight:900;min-width:6.2rem;text-align:center
+    }
+    .num{
+      width:var(--field-w);text-align:center;border:1px solid rgba(106,92,255,.45);
+      border-radius:10px;font-size:1.0rem;padding:.44rem .36rem;background:linear-gradient(180deg,#ffffff,#f6f7ff);
+      box-shadow:inset 0 1px 2px rgba(0,0,0,.06)
+    }
+    .num:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(106,92,255,.18)}
+
+    .marker{font-size:1.35rem;font-weight:900;min-width:1.7rem;text-align:center}
+    .ok{color:#2e7d32; animation:pop .25s ease-out}
+    .no{color:#e53935}
+    @keyframes pop { 0%{transform:scale(0.85)} 100%{transform:scale(1)} }
+    .feedback{font-size:0.92rem;color:#1f2a44}
+
+    .controls{display:flex;justify-content:center;gap:.5rem;margin-top:.55rem;flex-wrap:wrap}
+    button.primary{
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      color:#fff;border:none;border-radius:12px;padding:.6rem 1.0rem;font-weight:900;cursor:pointer;
+      box-shadow:0 8px 18px rgba(106,92,255,.25)
+    }
+    button.secondary{
+      background:#111827;color:#fff;border:none;border-radius:12px;padding:.6rem 1.0rem;font-weight:900;cursor:pointer
+    }
+    button.ghost{
+      background:linear-gradient(180deg,#ffffff,#f7f9ff);border:1px solid rgba(17,24,39,.25);
+      border-radius:12px;padding:.5rem .9rem;font-weight:900;cursor:pointer;color:#111827
+    }
+    button:disabled{opacity:.6;cursor:not-allowed}
+    #progress{font-weight:900;text-align:center;color:#111827;margin:0.12rem 0 0.45rem}
+
+    #endCard{max-width:820px;margin:0.6rem auto;padding:0.8rem;border-radius:14px;background:#fff;border:2px solid #2e7d32;display:none}
+    #endCard h3{margin-top:0;color:#1e7a31}
+    .wellDone{display:inline-block;background:#eaf7ec;border:1px solid #b9e2bf;color:#1e7a31;padding:.22rem .48rem;border-radius:8px;font-weight:900}
+
+    @media (max-width:680px){
+      .row{grid-template-columns:1fr auto auto auto 1fr}
+      .num{width:8.6rem}
+      .logo{width:84px;height:84px}
+    }
+
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:999}
+    .panel{background:linear-gradient(180deg,#ffffff,#f7f8ff);border-radius:16px;max-width:780px;width:100%;box-shadow:0 18px 40px rgba(17,24,39,.25);border:2px solid rgba(106,92,255,.35)}
+    .panel header{padding:0.8rem 1rem;border-bottom:1px solid rgba(106,92,255,.25)}
+    .panel .content{padding:0.8rem;display:grid;gap:0.7rem}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+    .field{display:grid;gap:0.3rem}
+    .field input[type=text], .field input[type=number], .field select{
+      padding:0.5rem .55rem;border:1px solid rgba(106,92,255,.4);border-radius:10px;background:#fff
+    }
+    .choiceRow{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+    .pill{border:1px solid rgba(106,92,255,.45);padding:.32rem .6rem;border-radius:999px;cursor:pointer;font-weight:900;background:#fff}
+    .pill input{margin-right:.32rem}
+    .panel footer{display:flex;justify-content:space-between;align-items:center;padding:0.7rem 1rem;border-top:1px solid rgba(106,92,255,.25)}
+    .muted{color:var(--muted);font-size:.9rem}
+
+    #errBanner{display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
+      background:#fee;border:2px solid #e53935;color:#7f1d1d;padding:.5rem .8rem;border-radius:10px;font-weight:800;z-index:2000}
+
+    /* Graph styling */
+    .graphWrap{
+      border:2px solid rgba(0,194,255,.22);
+      border-radius:14px;
+      padding:.55rem;
+      background:
+        radial-gradient(600px 260px at 20% 10%, rgba(106,92,255,.08), transparent 60%),
+        radial-gradient(600px 260px at 90% 20%, rgba(0,194,255,.08), transparent 60%),
+        linear-gradient(180deg,#ffffff,#fbfdff);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.8);
+    }
+    canvas{width:100%; height:360px; display:block; border-radius:10px;}
+    .graphCaption{
+      margin-top:.35rem;
+      display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      color:#1f2a44; font-size:.92rem;
+    }
+    .chip{
+      display:inline-flex; gap:.35rem; align-items:center;
+      padding:.22rem .5rem; border-radius:999px;
+      border:1px solid rgba(106,92,255,.35);
+      background:#fff; font-weight:900;
+    }
+    .chip small{font-weight:700;color:var(--muted)}
+    .miniTable{
+      width:100%; border-collapse:collapse; margin-top:.35rem;
+      font-size:.92rem; background:#fff; border:1px solid rgba(106,92,255,.25); border-radius:10px; overflow:hidden
+    }
+    .miniTable th,.miniTable td{padding:.35rem .5rem;border-bottom:1px solid rgba(106,92,255,.18);text-align:center}
+    .miniTable th{background:#f6f8ff;color:#2c3477;font-weight:900}
+    .miniTable tr:last-child td{border-bottom:none}
+  </style>
+</head>
+<body>
+  <div class="logo" aria-label="Logo">
+    <svg viewBox="0 0 100 100" role="img">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#6a5cff"/>
+          <stop offset="1" stop-color="#00c2ff"/>
+        </linearGradient>
+      </defs>
+      <rect x="6" y="6" width="88" height="88" rx="18" fill="url(#g)" opacity="0.15"/>
+      <path d="M20 70 C35 25, 65 85, 80 30" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="50" cy="52" r="6.5" fill="url(#g)"/>
+      <path d="M22 78 H78" stroke="#0f172a" stroke-width="6" stroke-linecap="round" opacity="0.25"/>
+    </svg>
+  </div>
+
+  <h1>Polynomials: Differentiation & Gradients from Graphs</h1>
+  <p class="lede">
+    <strong>Round every answer to 2 dp.</strong>
+    Marking tolerance depends on question type:
+    <strong>function questions</strong> accept within <strong>±0.25</strong>,
+    and <strong>straight-line “point A/B” graph questions</strong> accept within <strong>±2.00</strong> (checked at <strong>0.01</strong> resolution).
+  </p>
+
+  <div class="topbar">
+    <div style="display:flex;gap:0.6rem;align-items:center">
+      <div class="badge" id="who"><span id="whoName">Student</span><small>Participant</small></div>
+      <div class="badge" id="mode"><span id="modeTxt">Timed</span><small>Mode</small></div>
+      <div class="badge" id="timer"><span id="timeTxt">—</span><small>Timer</small></div>
+      <div class="badge" id="scoreTop"><span id="scoreTopVal">0 / 0</span><small>Score</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="fsBtn" id="fsBtn" title="Toggle full screen">⛶ Full screen</button>
+    </div>
+  </div>
+
+  <div class="card" id="globalHint">
+    <details>
+      <summary>Quick refresher (what to do)</summary>
+      <div class="hint">
+        <ul>
+          <li><strong>Polynomial differentiation (power rule):</strong> \(\displaystyle \frac{d}{dx}(ax^n)=anx^{n-1}\)</li>
+          <li><strong>Gradient meaning:</strong> the gradient at \(x=a\) is \(f'(a)\).</li>
+          <li><strong>Straight-line graphs (points A, B, …):</strong> \(\displaystyle \text{gradient}=\frac{\Delta y}{\Delta x}=\frac{y_2-y_1}{x_2-x_1}\)</li>
+          <li><strong>Rules used in this activity:</strong> all functions are <strong>polynomials</strong> with <strong>1 to 4 terms</strong>, and all asked \(x\)-values are <strong>integers</strong>.</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <div class="card" id="qCard" style="display:none">
+    <div class="titleRow">
+      <div>
+        <div class="qTitle" id="qTitle">Question</div>
+        <div class="qMeta" id="qMeta">Find the gradient at the requested point.</div>
+      </div>
+      <div class="qMeta" id="progress">Question 1</div>
+    </div>
+
+    <div class="statement" id="statement"></div>
+
+    <div class="graphWrap" aria-label="Graph area">
+      <canvas id="graphCanvas" width="920" height="360" aria-label="Graph"></canvas>
+      <div class="graphCaption">
+        <div class="chip"><small id="chipLeftLbl">Target</small> <span id="chipLeftVal">—</span></div>
+        <div class="chip"><small id="chipMidLbl">Point</small> <span id="chipMidVal">—</span></div>
+        <div class="chip"><small id="chipRightLbl">Value</small> <span id="chipRightVal">—</span></div>
+      </div>
+    </div>
+
+    <div id="auxTableWrap" style="display:none"></div>
+
+    <details id="hintBox">
+      <summary>Hints (click to expand)</summary>
+      <div class="hint" id="hintHtml"></div>
+    </details>
+
+    <details id="whyBox">
+      <summary>Why this matters (click to expand)</summary>
+      <div class="hint" id="whyHtml"></div>
+    </details>
+
+    <div class="io">
+      <div class="row">
+        <label>Gradient</label>
+        <input class="num" id="ansVal" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. -3.00">
+        <span class="unit" id="unitOut">—</span>
+        <span class="marker" id="markAns"></span>
+        <span class="feedback" id="fbAns"></span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="checkBtn">Check</button>
+      <button class="ghost" id="nextBtn" disabled>Next</button>
+      <button class="secondary" id="newBtn">New questions</button>
+    </div>
+  </div>
+
+  <div id="endCard">
+    <h3>Summary</h3>
+    <p class="wellDone" id="endMsg"></p>
+    <ul>
+      <li><strong>Name:</strong> <span id="sumName"></span></li>
+      <li><strong>Mode:</strong> <span id="sumMode"></span></li>
+      <li><strong>Score:</strong> <span id="sumScore"></span></li>
+      <li><strong>Time used:</strong> <span id="sumTime"></span></li>
+    </ul>
+    <div style="display:flex;gap:.6rem;justify-content:center;margin-top:.3rem">
+      <button class="secondary" id="restartBtn">Restart</button>
+    </div>
+  </div>
+
+  <!-- MENU (same structure as reference) -->
+  <div class="modal" id="startModal" style="display:flex">
+    <div class="panel">
+      <header><h2 style="margin:0;color:#2c3477">Start Activity</h2></header>
+      <div class="content">
+        <div class="field">
+          <label for="nameInput"><strong>Your name</strong></label>
+          <input id="nameInput" type="text" placeholder="Type your name…" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label><strong>Mode</strong></label>
+          <div class="choiceRow">
+            <label class="pill"><input type="radio" name="mode" value="timed" checked>Timed</label>
+            <label class="pill"><input type="radio" name="mode" value="target">Target</label>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field" id="timedField" style="display:block">
+            <label><strong>Time limit</strong></label>
+            <div class="choiceRow">
+              <label class="pill"><input type="radio" name="tlimit" value="600">10 minutes</label>
+              <label class="pill"><input type="radio" name="tlimit" value="1200" checked>20 minutes</label>
+              <label class="pill"><input type="radio" name="tlimit" value="1800">30 minutes</label>
+              <label class="pill"><input type="radio" name="tlimit" value="0">Unlimited</label>
+            </div>
+          </div>
+
+          <div class="field" id="targetField" style="display:none">
+            <label for="targetInput"><strong>Target (correct answers to finish)</strong></label>
+            <input id="targetInput" type="number" min="1" max="1000" step="1" value="10">
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="qtyInput"><strong>Total questions (per set)</strong></label>
+            <select id="qtyInput">
+              <option value="8">8</option>
+              <option value="10" selected>10</option>
+              <option value="12">12</option>
+              <option value="15">15</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="muted">
+              Includes: <strong>polynomial functions</strong>, <strong>straight lines</strong>,
+              <strong>civil-engineering scenarios</strong>, and <strong>point A/B straight-line graphs</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <span class="muted">Generate a fresh random set any time.</span>
+        <div><button class="primary" id="startBtn">Start</button></div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="errBanner"></div>
+  <noscript><div style="margin:0.6rem auto;max-width:980px;color:#b91c1c;background:#fee;border:2px solid #e11d48;padding:.6rem;border-radius:12px;font-weight:800">This activity needs JavaScript enabled.</div></noscript>
+
+<script>
+'use strict';
+
+window.addEventListener('error', (e) => {
+  const b = document.getElementById('errBanner');
+  b.textContent = 'Error: ' + (e.message || 'Unknown script error');
+  b.style.display = 'block';
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+
+  /* ========= Tolerances ========= */
+  const TOL_FUNCTION = 0.25;   // polynomial/straight-line functions (differentiate)
+  const TOL_POLYLINE = 2.00;   // point A/B straight-line graph questions (Δy/Δx)
+
+  /* ========= Helpers ========= */
+  const rndInt=(m,M)=>Math.floor(Math.random()*(M-m+1))+m;
+  const pick=arr=>arr[Math.floor(Math.random()*arr.length)];
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+  const round2=x=>Math.round((+x + Number.EPSILON)*100)/100;
+  const to2=x=>isFinite(x)?round2(x).toFixed(2):'—';
+  const parseNum = (input) => {
+    const raw = (typeof input === 'string' ? input : (input?.value ?? '')).toString().trim().replace(',','.');
+    const x = parseFloat(raw);
+    return isFinite(x)?x:NaN;
+  };
+  const secsToMMSS=s=>{const m=Math.floor(s/60), ss=String(s%60).padStart(2,'0'); return `${m}:${ss}`;};
+
+  function withinTolerance(stu, expected, tol){
+    const s = round2(stu);
+    const e = round2(expected);
+    return Math.abs(s - e) <= (tol + 1e-9);
+  }
+
+  /* ========= Polynomial utilities (1 to 4 terms) ========= */
+  // coeffs are in descending powers, including zeros for missing powers
+  function polyEval(coeffs, x){
+    let y=0;
+    const n = coeffs.length - 1;
+    for(let i=0;i<coeffs.length;i++){
+      const p = n - i;
+      y += coeffs[i] * Math.pow(x, p);
+    }
+    return y;
+  }
+  function polyDerivCoeffs(coeffs){
+    const n = coeffs.length - 1;
+    const out=[];
+    for(let i=0;i<coeffs.length-1;i++){
+      const p = n - i;
+      out.push(coeffs[i] * p);
+    }
+    return out.length ? out : [0];
+  }
+  function polyToTexVar(coeffs, v='x'){
+    const n = coeffs.length - 1;
+    let s = '';
+    for(let i=0;i<coeffs.length;i++){
+      const a = coeffs[i];
+      const p = n - i;
+      if(a===0) continue;
+
+      const sign = (a<0) ? '-' : '+';
+      const absA = Math.abs(a);
+
+      let coef = '';
+      if(p===0) coef = String(absA);
+      else coef = (absA===1) ? '' : String(absA);
+
+      let term = '';
+      if(p===0){
+        term = coef;
+      }else if(p===1){
+        term = `${coef}${v}`;
+      }else{
+        term = `${coef}${v}^{${p}}`;
+      }
+
+      if(!s){
+        s = (a<0) ? `-${term}` : `${term}`;
+      }else{
+        s += ` ${sign} ${term}`;
+      }
+    }
+    return s || '0';
+  }
+
+  function randomPolynomial({degMin=2, degMax=4, termsMin=2, termsMax=4, coefMin=-6, coefMax=6, constMin=-12, constMax=12}){
+    const deg = rndInt(degMin, degMax);
+    const maxTerms = Math.min(4, deg+1);
+    const k = clamp(rndInt(termsMin, Math.min(termsMax, maxTerms)), 1, maxTerms);
+
+    // choose powers (must include top degree)
+    const powers = new Set([deg]);
+    const candidates = [];
+    for(let p=0;p<deg;p++) candidates.push(p);
+    while(powers.size < k){
+      const p = pick(candidates);
+      powers.add(p);
+    }
+
+    // build full coeff array (descending)
+    const full = new Array(deg+1).fill(0);
+    powers.forEach(p=>{
+      const idx = deg - p;
+      let a;
+      if(p===0){
+        a = rndInt(constMin, constMax);
+        while(a===0) a = rndInt(constMin, constMax);
+      }else{
+        a = rndInt(coefMin, coefMax);
+        while(a===0) a = rndInt(coefMin, coefMax);
+      }
+      full[idx] = a;
+    });
+
+    return full;
+  }
+
+  /* ========= Graph rendering (Canvas) ========= */
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvasForDPR(){
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth;
+    const cssH = canvas.clientHeight;
+    const wantW = Math.round(cssW * dpr);
+    const wantH = Math.round(cssH * dpr);
+    if(canvas.width !== wantW || canvas.height !== wantH){
+      canvas.width = wantW;
+      canvas.height = wantH;
+    }
+    ctx.setTransform(dpr,0,0,dpr,0,0); // draw in CSS pixels
+  }
+
+  function niceStep(range){
+    const rough = range / 8;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(rough, 1e-9))));
+    const r = rough / pow10;
+    let step;
+    if(r<=1) step=1;
+    else if(r<=2) step=2;
+    else if(r<=5) step=5;
+    else step=10;
+    return step * pow10;
+  }
+
+  function drawAxes({W,H,m,xMin,xMax,yMin,yMax, xLabel='x', yLabel='y'}){
+    const plotW = W - m.l - m.r;
+    const plotH = H - m.t - m.b;
+
+    const xToPx = x => m.l + (x - xMin) / (xMax - xMin) * plotW;
+    const yToPy = y => m.t + (yMax - y) / (yMax - yMin) * plotH;
+
+    // background
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    ctx.fillRect(m.l, m.t, plotW, plotH);
+
+    // grid
+    const xStep = 1;
+    const yStep = niceStep(yMax - yMin);
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(15,23,42,0.08)';
+
+    for(let x = Math.ceil(xMin); x <= xMax + 1e-9; x += xStep){
+      const px = xToPx(x);
+      ctx.beginPath();
+      ctx.moveTo(px, m.t);
+      ctx.lineTo(px, m.t + plotH);
+      ctx.stroke();
+    }
+
+    const yStart = Math.ceil(yMin / yStep) * yStep;
+    for(let y = yStart; y <= yMax + 1e-9; y += yStep){
+      const py = yToPy(y);
+      ctx.beginPath();
+      ctx.moveTo(m.l, py);
+      ctx.lineTo(m.l + plotW, py);
+      ctx.stroke();
+    }
+
+    // axes
+    const xAxisY = yToPy(0);
+    const yAxisX = xToPx(0);
+
+    ctx.strokeStyle = 'rgba(15,23,42,0.45)';
+    ctx.lineWidth = 2;
+
+    // x-axis
+    ctx.beginPath();
+    ctx.moveTo(m.l, xAxisY);
+    ctx.lineTo(m.l + plotW, xAxisY);
+    ctx.stroke();
+
+    // y-axis
+    ctx.beginPath();
+    ctx.moveTo(yAxisX, m.t);
+    ctx.lineTo(yAxisX, m.t + plotH);
+    ctx.stroke();
+
+    // ticks + labels
+    ctx.fillStyle = 'rgba(15,23,42,0.78)';
+    ctx.font = '12px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for(let x = Math.ceil(xMin); x <= xMax + 1e-9; x += 1){
+      const px = xToPx(x);
+      const tick = (Math.abs(x) < 1e-9) ? 8 : 5;
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, xAxisY - tick);
+      ctx.lineTo(px, xAxisY + tick);
+      ctx.stroke();
+      ctx.fillText(String(x), px, xAxisY + 10);
+    }
+
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for(let y = yStart; y <= yMax + 1e-9; y += yStep){
+      const py = yToPy(y);
+      const tick = (Math.abs(y) < 1e-9) ? 8 : 5;
+      ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(yAxisX - tick, py);
+      ctx.lineTo(yAxisX + tick, py);
+      ctx.stroke();
+      if(py >= m.t+2 && py <= m.t+plotH-2){
+        ctx.fillText(String(Math.round(y*100)/100), yAxisX - 10, py);
+      }
+    }
+
+    // axis labels
+    ctx.fillStyle = 'rgba(15,23,42,0.82)';
+    ctx.font = '13px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(xLabel, m.l + plotW, m.t + plotH + 34);
+
+    ctx.save();
+    ctx.translate(m.l - 38, m.t);
+    ctx.rotate(-Math.PI/2);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(yLabel, 0, 0);
+    ctx.restore();
+
+    // border
+    ctx.strokeStyle = 'rgba(106,92,255,0.22)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(m.l, m.t, plotW, plotH);
+
+    return {xToPx, yToPy, plotW, plotH, m};
+  }
+
+  function drawFunctionGraph(q, showAfterCheck=false){
+    resizeCanvasForDPR();
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    ctx.clearRect(0,0,W,H);
+
+    const xMin = (typeof q.xMin==='number') ? q.xMin : -6;
+    const xMax = (typeof q.xMax==='number') ? q.xMax :  6;
+
+    // sample y to set scale
+    let yMin=Infinity, yMax=-Infinity;
+    const samples = 650;
+    for(let i=0;i<=samples;i++){
+      const x = xMin + (xMax-xMin)*(i/samples);
+      const y = polyEval(q.coeffs, x);
+      if(isFinite(y)){
+        yMin = Math.min(yMin, y);
+        yMax = Math.max(yMax, y);
+      }
+    }
+    if(!isFinite(yMin) || !isFinite(yMax)){ yMin=-10; yMax=10; }
+
+    // pad and include 0
+    const pad = 0.14;
+    const min0 = Math.min(yMin, 0);
+    const max0 = Math.max(yMax, 0);
+    const range = Math.max(1e-6, max0 - min0);
+    yMin = min0 - pad*range;
+    yMax = max0 + pad*range;
+
+    const m = {l:58, r:18, t:18, b:46};
+    const axis = drawAxes({
+      W,H,m,xMin,xMax,yMin,yMax,
+      xLabel: q.xLabel || q.var || 'x',
+      yLabel: q.yLabel || 'y'
+    });
+    const {xToPx, yToPy} = axis;
+
+    // function curve
+    ctx.strokeStyle = '#1f2a44';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let started=false;
+    for(let i=0;i<=samples;i++){
+      const x = xMin + (xMax-xMin)*(i/samples);
+      const y = polyEval(q.coeffs, x);
+      const px = xToPx(x);
+      const py = yToPy(y);
+      if(!isFinite(py)) continue;
+      if(!started){ ctx.moveTo(px,py); started=true; }
+      else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+
+    // highlight x = x0
+    const x0 = q.x0;
+    const y0 = polyEval(q.coeffs, x0);
+
+    ctx.strokeStyle = 'rgba(106,92,255,0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6,6]);
+    ctx.beginPath();
+    ctx.moveTo(xToPx(x0), m.t);
+    ctx.lineTo(xToPx(x0), H - m.b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // point marker
+    ctx.fillStyle = '#6a5cff';
+    ctx.beginPath();
+    ctx.arc(xToPx(x0), yToPy(y0), 6, 0, Math.PI*2);
+    ctx.fill();
+
+    // point label
+    ctx.fillStyle = 'rgba(15,23,42,0.88)';
+    ctx.font = '12px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`(${x0}, ${to2(y0)})`, xToPx(x0)+10, yToPy(y0)-8);
+
+    // tangent after check (visual only — no slope shown)
+    if(showAfterCheck){
+      const slope = q.expected;
+      const yT = (x) => y0 + slope*(x - x0);
+
+      ctx.strokeStyle = 'rgba(0,163,214,0.95)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10,6]);
+      ctx.beginPath();
+      ctx.moveTo(xToPx(xMin), yToPy(yT(xMin)));
+      ctx.lineTo(xToPx(xMax), yToPy(yT(xMax)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = 'rgba(0,163,214,0.95)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText('tangent line', W - m.r - 6, m.t + 6);
+    }
+  }
+
+  function drawPolylineGraph(q, showAfterCheck=false){
+    resizeCanvasForDPR();
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    ctx.clearRect(0,0,W,H);
+
+    const xs = q.points.map(p=>p.x);
+    const ys = q.points.map(p=>p.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+
+    let xMin = minX - 2, xMax = maxX + 2;
+    let yMin = minY - 2, yMax = maxY + 2;
+
+    // include 0
+    xMin = Math.min(xMin, 0);
+    xMax = Math.max(xMax, 0);
+    yMin = Math.min(yMin, 0);
+    yMax = Math.max(yMax, 0);
+
+    const m = {l:58, r:18, t:18, b:46};
+    const axis = drawAxes({
+      W,H,m,xMin,xMax,yMin,yMax,
+      xLabel: q.xLabel || 'x',
+      yLabel: q.yLabel || 'y'
+    });
+    const {xToPx, yToPy} = axis;
+
+    // base polyline
+    ctx.strokeStyle = '#1f2a44';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    q.points.forEach((p, i)=>{
+      const px=xToPx(p.x), py=yToPy(p.y);
+      if(i===0) ctx.moveTo(px,py);
+      else ctx.lineTo(px,py);
+    });
+    ctx.stroke();
+
+    // highlight the target segment
+    const seg = q.segment; // ['A','B']
+    const p1 = q.points.find(p=>p.label===seg[0]);
+    const p2 = q.points.find(p=>p.label===seg[1]);
+    if(p1 && p2){
+      ctx.strokeStyle = showAfterCheck ? 'rgba(0,163,214,0.95)' : 'rgba(106,92,255,0.65)';
+      ctx.lineWidth = 5;
+      ctx.setLineDash([10,6]);
+      ctx.beginPath();
+      ctx.moveTo(xToPx(p1.x), yToPy(p1.y));
+      ctx.lineTo(xToPx(p2.x), yToPy(p2.y));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // points + labels
+    q.points.forEach((p)=>{
+      const px=xToPx(p.x), py=yToPy(p.y);
+
+      // point
+      ctx.fillStyle = (p.label===q.pointLabel) ? '#6a5cff' : 'rgba(15,23,42,0.9)';
+      ctx.beginPath();
+      ctx.arc(px, py, (p.label===q.pointLabel)?6:5, 0, Math.PI*2);
+      ctx.fill();
+
+      // label
+      ctx.fillStyle = 'rgba(15,23,42,0.88)';
+      ctx.font = '13px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`${p.label} (${p.x}, ${p.y})`, px + 10, py - 8);
+    });
+
+    if(showAfterCheck){
+      ctx.fillStyle = 'rgba(0,163,214,0.95)';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.font = '13px system-ui, -apple-system, Segoe UI, Roboto, Arial';
+      ctx.fillText('target segment highlighted', W - m.r - 6, m.t + 6);
+    }
+  }
+
+  function drawGraph(q, showAfterCheck=false){
+    if(q.kind === 'polyline') drawPolylineGraph(q, showAfterCheck);
+    else drawFunctionGraph(q, showAfterCheck);
+  }
+
+  window.addEventListener('resize', () => {
+    if(currentQ) drawGraph(currentQ, false);
+  });
+
+  /* ========= Question generators ========= */
+
+  // Choose integer x0 where y is positive or negative (for “mix” requirement)
+  function pickIntegerXWithSign(coeffs, xChoices, wantSign){
+    const pool = xChoices.filter(k => {
+      const y = polyEval(coeffs, k);
+      return isFinite(y) && (wantSign>0 ? y>0.5 : y<-0.5);
+    });
+    return pool.length ? pick(pool) : null;
+  }
+
+  function goodGraphHasBothSigns(coeffs, xMin, xMax){
+    let mn=Infinity, mx=-Infinity;
+    for(let i=0;i<=700;i++){
+      const x = xMin + (xMax-xMin)*(i/700);
+      const y = polyEval(coeffs, x);
+      mn = Math.min(mn, y);
+      mx = Math.max(mx, y);
+    }
+    const maxAbs = Math.max(Math.abs(mn), Math.abs(mx));
+    if(!(mn < -1 && mx > 1)) return false;
+    if(maxAbs > 120) return false;
+    if(maxAbs < 6) return false;
+    return true;
+  }
+
+  function makePurePolynomialQuestion(wantSign){
+    const xMin=-6, xMax=6;
+    const xChoices = [-5,-4,-3,-2,-1,0,1,2,3,4,5];
+
+    let tries=0;
+    while(tries++ < 700){
+      const coeffs = randomPolynomial({degMin:2, degMax:4, termsMin:1, termsMax:4});
+      if(!goodGraphHasBothSigns(coeffs, xMin, xMax)) continue;
+
+      const x0 = pickIntegerXWithSign(coeffs, xChoices, wantSign);
+      if(x0===null) continue;
+
+      const d = polyDerivCoeffs(coeffs);
+      const expected = polyEval(d, x0);
+
+      // avoid “too flat” too often
+      if(Math.abs(expected) < 0.4 && Math.random() < 0.75) continue;
+
+      const y0 = polyEval(coeffs, x0);
+      const tex = polyToTexVar(coeffs, 'x');
+
+      return {
+        kind:'function',
+        tol: TOL_FUNCTION,
+        title:'Differentiate a polynomial (no scenario)',
+        qMeta:'Differentiate using the power rule.',
+        coeffs, x0, expected,
+        var:'x',
+        xLabel:'x',
+        yLabel:'y',
+        xMin, xMax,
+        unitOut:'—',
+        statementHTML: `
+          The graph shows the polynomial:
+          \\[
+            f(x)=${tex}
+          \\]
+          Find the <strong>gradient of the tangent</strong> at <strong>x=${x0}</strong>.
+          <br><span style="color:#55607a">Round your gradient to <strong>2 dp</strong>.</span>
+        `,
+        hintHTML: `
+          Use the power rule \\(\\frac{d}{dx}(ax^n)=anx^{n-1}\\), differentiate term-by-term,
+          then substitute \\(x=${x0}\\). Finally round to <strong>2 dp</strong>.
+        `,
+        whyHTML: `<ul>
+          <li>Practises turning a polynomial into a rate-of-change at a specific point.</li>
+        </ul>`
+      };
+    }
+
+    // fallback (should be rare)
+    const coeffs = [1,0,-9]; // x^2-9
+    const x0 = (wantSign>0)?4:0;
+    const expected = polyEval(polyDerivCoeffs(coeffs), x0);
+    return {
+      kind:'function', tol:TOL_FUNCTION, title:'Differentiate a polynomial (fallback)',
+      qMeta:'Differentiate using the power rule.',
+      coeffs, x0, expected, var:'x', xLabel:'x', yLabel:'y', xMin:-6, xMax:6, unitOut:'—',
+      statementHTML:`The graph shows \\(f(x)=x^2-9\\). Find the gradient at \\(x=${x0}\\) (2 dp).`,
+      hintHTML:`Differentiate term-by-term, substitute \\(x=${x0}\\), round to 2 dp.`,
+      whyHTML:`<ul><li>Derivative gives the tangent gradient.</li></ul>`
+    };
+  }
+
+  function makeStraightLineFunctionQuestion(wantSign){
+    const xMin=-6, xMax=6;
+    const xChoices = [-5,-4,-3,-2,-1,0,1,2,3,4,5];
+
+    let tries=0;
+    while(tries++ < 500){
+      // 1–2 terms: y=mx or y=mx+c
+      const mSlope = rndInt(-6,6);
+      if(mSlope===0) continue;
+
+      const hasC = Math.random() < 0.65;
+      const c = hasC ? rndInt(-8,8) : 0;
+
+      // coeffs for mx + c: [m, c]
+      const coeffs = [mSlope, c];
+
+      const x0 = pickIntegerXWithSign(coeffs, xChoices, wantSign);
+      if(x0===null) continue;
+
+      const expected = mSlope; // derivative is constant
+      const tex = (c===0)
+        ? `${mSlope===1?'':(mSlope===-1?'-':mSlope)}x`
+        : polyToTexVar(coeffs, 'x');
+
+      return {
+        kind:'function',
+        tol:TOL_FUNCTION,
+        title:'Straight line (polynomial of degree 1)',
+        qMeta:'Use differentiation (or recognise the constant gradient).',
+        coeffs, x0, expected,
+        var:'x',
+        xLabel:'x',
+        yLabel:'y',
+        xMin, xMax,
+        unitOut:'—',
+        statementHTML: `
+          The graph shows the straight-line function:
+          \\[
+            f(x)=${tex}
+          \\]
+          Find the <strong>gradient</strong> at <strong>x=${x0}</strong>.
+          <br><span style="color:#55607a">Round to <strong>2 dp</strong>.</span>
+        `,
+        hintHTML: `
+          For a straight line \\(y=mx+c\\), the gradient is \\(m\\) everywhere.
+          (You can also differentiate term-by-term.)
+        `,
+        whyHTML:`<ul>
+          <li>Many civil relationships are approximately linear over small ranges (calibration, elastic response).</li>
+        </ul>`
+      };
+    }
+
+    // fallback line: y=2x-1
+    const coeffs=[2,-1], x0=(wantSign>0)?2:-2, expected=2;
+    return {
+      kind:'function', tol:TOL_FUNCTION, title:'Straight line (fallback)', qMeta:'Constant gradient.',
+      coeffs, x0, expected, var:'x', xLabel:'x', yLabel:'y', xMin:-6, xMax:6, unitOut:'—',
+      statementHTML:`The graph shows \\(f(x)=2x-1\\). Find the gradient at \\(x=${x0}\\) (2 dp).`,
+      hintHTML:`A straight line has constant gradient.`,
+      whyHTML:`<ul><li>Linear models are common approximations.</li></ul>`
+    };
+  }
+
+  /* ===== Civil engineering scenario (polynomial models only, 1–4 terms) ===== */
+
+  function makeScenarioQuestion({topic, varName, xLabel, yLabel, yUnit, gradUnit, xMin, xMax, wantSign, degMin, degMax}){
+    const xChoices=[];
+    for(let k=Math.ceil(xMin); k<=Math.floor(xMax); k++) xChoices.push(k);
+
+    let tries=0;
+    while(tries++ < 700){
+      const coeffs = randomPolynomial({degMin, degMax, termsMin:2, termsMax:4, coefMin:-5, coefMax:5, constMin:-10, constMax:10});
+
+      // keep magnitudes sane
+      let mn=Infinity, mx=-Infinity;
+      for(let i=0;i<=700;i++){
+        const x = xMin + (xMax-xMin)*(i/700);
+        const y = polyEval(coeffs, x);
+        mn = Math.min(mn, y);
+        mx = Math.max(mx, y);
+      }
+      const maxAbs = Math.max(Math.abs(mn), Math.abs(mx));
+      if(maxAbs > 80) continue;
+      if(maxAbs < 4) continue;
+
+      // ensure both + and - appear somewhere (so the graph includes both)
+      if(!(mn < -1 && mx > 1)) continue;
+
+      const x0 = pickIntegerXWithSign(coeffs, xChoices, wantSign);
+      if(x0===null) continue;
+
+      const d = polyDerivCoeffs(coeffs);
+      const expected = polyEval(d, x0);
+      if(Math.abs(expected) < 0.35 && Math.random() < 0.75) continue;
+
+      const tex = polyToTexVar(coeffs, varName);
+      const y0 = polyEval(coeffs, x0);
+
+      return {
+        kind:'function',
+        tol:TOL_FUNCTION,
+        title:`Civil engineering model: ${topic}`,
+        qMeta:'Differentiate the polynomial model.',
+        coeffs, x0, expected,
+        var: varName,
+        xLabel,
+        yLabel,
+        xMin, xMax,
+        unitOut: gradUnit,
+        statementHTML: `
+          <strong>Scenario:</strong> ${topic}. The model is a polynomial (1–4 terms).<br><br>
+          The measured quantity is modelled by:
+          \\[
+            y(${varName})=${tex}
+          \\]
+          where <strong>${varName}</strong> is along the horizontal axis and <strong>y</strong> is along the vertical axis.
+          <br><br>
+          Find the <strong>gradient</strong> at <strong>${varName}=${x0}</strong>.
+          <br><span style="color:#55607a">Round your answer to <strong>2 dp</strong>.</span>
+        `,
+        hintHTML: `
+          Differentiate term-by-term using the power rule, then substitute <strong>${varName}=${x0}</strong>.
+          <br>Interpretation: the gradient is the <strong>instantaneous rate of change</strong> of <strong>y</strong> with respect to <strong>${varName}</strong>.
+        `,
+        whyHTML: `
+          <ul>
+            <li>Engineers use rates (slopes) to describe change: warming/cooling rate, change in flow, stiffness, deformation rate, etc.</li>
+            <li>Negative values can represent values <em>below a baseline</em> (e.g. deviation from target).</li>
+          </ul>
+        `,
+        _y0: y0, // for UI chips only
+        _yUnit: yUnit
+      };
+    }
+
+    // fallback scenario
+    const coeffs=[1,-4,-5]; // t^2-4t-5
+    const x0 = (wantSign>0)?6:2;
+    const expected = polyEval(polyDerivCoeffs(coeffs), x0);
+    return {
+      kind:'function', tol:TOL_FUNCTION, title:`Civil engineering model: ${topic} (fallback)`, qMeta:'Differentiate the polynomial model.',
+      coeffs, x0, expected, var:varName, xLabel, yLabel, xMin, xMax, unitOut:gradUnit,
+      statementHTML:`Model: \\(y(${varName})= ${polyToTexVar(coeffs,varName)}\\). Find gradient at \\(${varName}=${x0}\\) (2 dp).`,
+      hintHTML:`Differentiate term-by-term and substitute \\(${varName}=${x0}\\).`,
+      whyHTML:`<ul><li>Rates of change are core to engineering interpretation.</li></ul>`,
+      _y0: polyEval(coeffs,x0),
+      _yUnit: yUnit
+    };
+  }
+
+  function qFlowDeviation(wantSign){
+    return makeScenarioQuestion({
+      topic: 'Water flow-rate deviation from target (negative = below target)',
+      varName: 't',
+      xLabel: 't (s)',
+      yLabel: 'ΔQ (L/s)',
+      yUnit: 'L/s',
+      gradUnit: 'L/s²',
+      xMin: 0,
+      xMax: 10,
+      wantSign,
+      degMin: 2,
+      degMax: 3
+    });
+  }
+
+  function qTemperatureOffset(wantSign){
+    return makeScenarioQuestion({
+      topic: 'Concrete temperature offset from 20°C (negative = cooler than 20°C)',
+      varName: 't',
+      xLabel: 't (min)',
+      yLabel: 'ΔT (°C)',
+      yUnit: '°C',
+      gradUnit: '°C/min',
+      xMin: 0,
+      xMax: 12,
+      wantSign,
+      degMin: 2,
+      degMax: 4
+    });
+  }
+
+  function qBeamDeflection(wantSign){
+    return makeScenarioQuestion({
+      topic: 'Beam deflection relative to a datum (negative = downward deflection)',
+      varName: 'x',
+      xLabel: 'x (m)',
+      yLabel: 'δ (mm)',
+      yUnit: 'mm',
+      gradUnit: 'mm/m',
+      xMin: -2,
+      xMax: 8,
+      wantSign,
+      degMin: 2,
+      degMax: 4
+    });
+  }
+
+  function qStrainProfile(wantSign){
+    return makeScenarioQuestion({
+      topic: 'Strain (microstrain) along a member relative to a reference (negative = compression)',
+      varName: 'x',
+      xLabel: 'x (m)',
+      yLabel: 'ε (με)',
+      yUnit: 'με',
+      gradUnit: 'με/m',
+      xMin: 0,
+      xMax: 10,
+      wantSign,
+      degMin: 2,
+      degMax: 3
+    });
+  }
+
+  function qSettlementDeviation(wantSign){
+    return makeScenarioQuestion({
+      topic: 'Settlement deviation from design level (negative = below design)',
+      varName: 't',
+      xLabel: 't (days)',
+      yLabel: 'Δs (mm)',
+      yUnit: 'mm',
+      gradUnit: 'mm/day',
+      xMin: 0,
+      xMax: 14,
+      wantSign,
+      degMin: 1,
+      degMax: 3
+    });
+  }
+
+  /* ===== Straight-line graph from points (no function provided) ===== */
+
+  function qPolylineFromPoints(){
+    // Create 4 points A,B,C,D with increasing integer x
+    const labels = ['A','B','C','D'];
+
+    let tries=0;
+    while(tries++ < 700){
+      // choose x coords
+      const xVals = [];
+      let x = rndInt(-6,-2);
+      xVals.push(x);
+      x += rndInt(2,3); xVals.push(x);
+      x += rndInt(2,3); xVals.push(x);
+      x += rndInt(2,4); xVals.push(x);
+
+      // choose y coords
+      const yVals = [rndInt(-5,5), rndInt(-5,5), rndInt(-5,5), rndInt(-5,5)];
+
+      // ensure not all same and has both signs somewhere
+      const mn = Math.min(...yVals), mx = Math.max(...yVals);
+      if(!(mn < 0 && mx > 0)) continue;
+
+      const points = labels.map((L,i)=>({label:L,x:xVals[i],y:yVals[i]}));
+
+      // ensure slopes moderate and not vertical (x increasing ensures)
+      const slopes = [];
+      let ok=true;
+      for(let i=0;i<points.length-1;i++){
+        const dx = points[i+1].x - points[i].x;
+        const dy = points[i+1].y - points[i].y;
+        if(dx===0) { ok=false; break; }
+        const s = dy/dx;
+        slopes.push(s);
+        if(Math.abs(s) > 4.5) { ok=false; break; }
+      }
+      if(!ok) continue;
+
+      // choose a target point and the segment to use
+      // pick one of AB, BC, CD and ask at the second point of the segment (B for AB, C for BC, D for CD)
+      const segs = [
+        {seg:['A','B'], pointLabel:'B'},
+        {seg:['B','C'], pointLabel:'C'},
+        {seg:['C','D'], pointLabel:'D'}
+      ];
+      const chosen = pick(segs);
+
+      const p1 = points.find(p=>p.label===chosen.seg[0]);
+      const p2 = points.find(p=>p.label===chosen.seg[1]);
+      const expected = (p2.y - p1.y) / (p2.x - p1.x);
+
+      // keep away from tiny slopes too often
+      if(Math.abs(expected) < 0.2 && Math.random() < 0.6) continue;
+
+      // Build coordinate table HTML (not the answer)
+      const table = `
+        <table class="miniTable" aria-label="Point coordinates">
+          <thead><tr><th>Point</th><th>x</th><th>y</th></tr></thead>
+          <tbody>
+            ${points.map(p=>`<tr><td><strong>${p.label}</strong></td><td>${p.x}</td><td>${p.y}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+
+      return {
+        kind:'polyline',
+        tol:TOL_POLYLINE,
+        title:'Gradient from a straight-line graph (points A–D)',
+        qMeta:'Use Δy/Δx from the highlighted straight segment.',
+        points,
+        segment: chosen.seg,
+        pointLabel: chosen.pointLabel,
+        expected,
+        xLabel:'x',
+        yLabel:'y',
+        unitOut:'—',
+        statementHTML: `
+          The curve is made of <strong>straight-line segments</strong>. No formula is given.
+          <br><br>
+          Find the <strong>gradient</strong> at point <strong>${chosen.pointLabel}</strong> using the straight segment <strong>${chosen.seg[0]}${chosen.seg[1]}</strong>.
+          <br><span style="color:#55607a">Round to <strong>2 dp</strong>.</span>
+        `,
+        hintHTML: `
+          Use the slope formula on the segment:
+          \\[
+            \\text{gradient} = \\frac{\\Delta y}{\\Delta x} = \\frac{y_2-y_1}{x_2-x_1}
+          \\]
+          Use the coordinates of points <strong>${chosen.seg[0]}</strong> and <strong>${chosen.seg[1]}</strong>.
+        `,
+        whyHTML: `<ul>
+          <li>Field graphs and lab plots are often interpreted by slopes between measured points.</li>
+        </ul>`,
+        auxTableHTML: table
+      };
+    }
+
+    // fallback points
+    const points=[{label:'A',x:-5,y:2},{label:'B',x:-2,y:-1},{label:'C',x:1,y:3},{label:'D',x:5,y:-2}];
+    const seg=['A','B']; const p1=points[0], p2=points[1];
+    return {
+      kind:'polyline', tol:TOL_POLYLINE, title:'Gradient from a straight-line graph (fallback)', qMeta:'Use Δy/Δx.',
+      points, segment:seg, pointLabel:'B', expected:(p2.y-p1.y)/(p2.x-p1.x),
+      xLabel:'x', yLabel:'y', unitOut:'—',
+      statementHTML:`Find the gradient at point <strong>B</strong> using segment <strong>AB</strong>. Round to 2 dp.`,
+      hintHTML:`Use \\(\\frac{y_2-y_1}{x_2-x_1}\\) with points A and B.`,
+      whyHTML:`<ul><li>Slope between points is a gradient.</li></ul>`,
+      auxTableHTML: `
+        <table class="miniTable"><thead><tr><th>Point</th><th>x</th><th>y</th></tr></thead><tbody>
+        ${points.map(p=>`<tr><td><strong>${p.label}</strong></td><td>${p.x}</td><td>${p.y}</td></tr>`).join('')}
+        </tbody></table>`
+    };
+  }
+
+  /* ========= Generator pools ========= */
+  const PURE_GENS = [
+    makePurePolynomialQuestion,
+    makePurePolynomialQuestion,
+    makeStraightLineFunctionQuestion
+  ];
+  const SCENARIO_GENS = [
+    qFlowDeviation,
+    qTemperatureOffset,
+    qBeamDeflection,
+    qStrainProfile,
+    qSettlementDeviation
+  ];
+  const POLYLINE_GENS = [
+    qPolylineFromPoints,
+    qPolylineFromPoints
+  ];
+
+  function buildSet(n){
+    const qs=[];
+
+    // Ensure a mix:
+    const needPolyline = Math.max(1, Math.round(n*0.25));
+    const needScenario = Math.max(1, Math.round(n*0.25));
+    const needLineish  = Math.max(1, Math.round(n*0.15)); // a few straight-line functions
+
+    // helper to push with sign alternation for function/scenario
+    let signFlip = 1; // +1 then -1 then +1...
+
+    // polyline questions (no sign needed)
+    for(let i=0;i<Math.min(needPolyline, n);i++){
+      qs.push(POLYLINE_GENS[i % POLYLINE_GENS.length]());
+    }
+
+    // scenario questions
+    for(let i=0;i<Math.min(needScenario, n - qs.length);i++){
+      const g = SCENARIO_GENS[i % SCENARIO_GENS.length];
+      qs.push(g(signFlip));
+      signFlip *= -1;
+    }
+
+    // guarantee at least one straight-line function if possible
+    if(qs.length < n){
+      qs.push(makeStraightLineFunctionQuestion(signFlip));
+      signFlip *= -1;
+    }
+
+    // fill remaining with pure polynomial/line mix
+    while(qs.length < n){
+      const g = pick(PURE_GENS);
+      // PURE generators expect wantSign
+      qs.push(g(signFlip));
+      signFlip *= -1;
+    }
+
+    // shuffle
+    for(let i=qs.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [qs[i],qs[j]]=[qs[j],qs[i]];
+    }
+    return qs;
+  }
+
+  /* ========= App state + logic ========= */
+  let QUESTIONS=[], BATCH=10, idx=0, score=0;
+  let nameStr='Student', mode='timed', timeLeft=0, timerId=null, target=0, correctSoFar=0, unlimited=false;
+  let currentQ=null;
+
+  const el = id=>document.getElementById(id);
+  const $qCard=el('qCard');
+  const $endCard=el('endCard');
+  const $qTitle=el('qTitle'), $statement=el('statement'), $hintHtml=el('hintHtml'), $whyHtml=el('whyHtml');
+  const $progress=el('progress');
+  const $ansVal=el('ansVal'), $unitOut=el('unitOut'), $markAns=el('markAns'), $fbAns=el('fbAns');
+  const $nextBtn=el('nextBtn');
+  const $sumName=el('sumName'), $sumMode=el('sumMode'), $sumScore=el('sumScore'), $sumTime=el('sumTime');
+  const $scoreTopVal=el('scoreTopVal'), $modeTxt=el('modeTxt'), $timeTxt=el('timeTxt');
+
+  function updateTop(){
+    el('whoName').textContent = nameStr || 'Student';
+    $modeTxt.textContent = mode==='timed' ? 'Timed' : 'Target';
+    $scoreTopVal.textContent = `${score} / ${idx}`;
+    $timeTxt.textContent = (mode==='timed' && !unlimited) ? secsToMMSS(timeLeft) : '—';
+  }
+
+  function startTimer(){
+    if(mode!=='timed' || unlimited) return;
+    clearInterval(timerId);
+    timerId = setInterval(()=>{
+      timeLeft = Math.max(0, timeLeft-1);
+      $timeTxt.textContent = secsToMMSS(timeLeft);
+      if(timeLeft===0){
+        clearInterval(timerId);
+        finish('Time’s up!');
+      }
+    },1000);
+  }
+
+  function startWorksheet(){
+    BATCH = parseInt(el('qtyInput').value,10);
+    QUESTIONS = buildSet(BATCH);
+    idx=0; score=0; correctSoFar=0;
+    $endCard.style.display='none';
+    $qCard.style.display='block';
+    el('globalHint').style.display='block';
+    renderQ();
+    updateTop();
+    if(window.MathJax && window.MathJax.typeset){ MathJax.typeset(); }
+    if(mode==='timed'){ startTimer(); }
+  }
+
+  function finish(message='Well done!'){
+    clearInterval(timerId);
+    $qCard.style.display='none';
+    el('globalHint').style.display='none';
+    $endCard.style.display='block';
+    el('endMsg').textContent = message;
+    $sumName.textContent = nameStr || 'Student';
+    $sumMode.textContent = ($modeTxt.textContent);
+    $sumScore.textContent = `${score} / ${idx}`;
+    const tlimitRaw = parseInt(document.querySelector('input[name="tlimit"]:checked')?.value||'0',10);
+    const setTime = (mode==='timed' && !unlimited) ? tlimitRaw : 0;
+    const usedSecs = (mode==='timed' && !unlimited) ? (setTime - timeLeft) : 0;
+    $sumTime.textContent = (mode==='timed' && !unlimited) ? secsToMMSS(usedSecs) : '—';
+  }
+
+  function clearFeedback(){
+    $markAns.textContent=''; $markAns.className='marker'; $fbAns.textContent='';
+  }
+  function progressText(){
+    return (mode==='timed') ? `Question ${idx+1}` : `Question ${idx+1} · Target ${correctSoFar}/${target}`;
+  }
+
+  function setChips(q){
+    const L1 = el('chipLeftLbl');
+    const V1 = el('chipLeftVal');
+    const L2 = el('chipMidLbl');
+    const V2 = el('chipMidVal');
+    const L3 = el('chipRightLbl');
+    const V3 = el('chipRightVal');
+
+    if(q.kind==='polyline'){
+      L1.textContent = 'Segment';
+      V1.textContent = `${q.segment[0]}${q.segment[1]}`;
+      L2.textContent = 'At point';
+      V2.textContent = `${q.pointLabel}`;
+      const p = q.points.find(pp=>pp.label===q.pointLabel);
+      L3.textContent = 'Coords';
+      V3.textContent = p ? `(${p.x}, ${p.y})` : '—';
+    }else{
+      const v = q.var || 'x';
+      const y0 = (typeof q._y0==='number') ? q._y0 : polyEval(q.coeffs, q.x0);
+      const signTxt = (y0>=0) ? 'y is + / above 0' : 'y is − / below 0';
+
+      L1.textContent = 'Target';
+      V1.textContent = `${v} = ${q.x0}`;
+      L2.textContent = 'Point';
+      V2.textContent = `(${q.x0}, ${to2(y0)})`;
+      L3.textContent = 'Value';
+      V3.textContent = signTxt;
+    }
+  }
+
+  function renderAuxTable(q){
+    const wrap = el('auxTableWrap');
+    if(q.kind==='polyline' && q.auxTableHTML){
+      wrap.style.display = 'block';
+      wrap.innerHTML = q.auxTableHTML;
+    }else{
+      wrap.style.display = 'none';
+      wrap.innerHTML = '';
+    }
+  }
+
+  function renderQ(){
+    const local = idx % QUESTIONS.length;
+    currentQ = QUESTIONS[local];
+
+    $progress.textContent = progressText();
+    $qTitle.textContent = currentQ.title;
+    el('qMeta').textContent = currentQ.qMeta || 'Find the gradient at the requested point.';
+    $statement.innerHTML = currentQ.statementHTML;
+    $hintHtml.innerHTML = currentQ.hintHTML;
+    $whyHtml.innerHTML = currentQ.whyHTML || '';
+    $unitOut.textContent = currentQ.unitOut || '—';
+
+    setChips(currentQ);
+    renderAuxTable(currentQ);
+
+    $ansVal.value='';
+    $ansVal.disabled=false;
+    clearFeedback();
+    $nextBtn.disabled = true;
+
+    drawGraph(currentQ, false);
+
+    if(window.MathJax && window.MathJax.typeset){ MathJax.typeset(); }
+  }
+
+  function checkCurrent(){
+    const expected = currentQ.expected;
+    const tol = currentQ.tol ?? TOL_FUNCTION;
+
+    const stu = parseNum($ansVal);
+    if(isFinite(stu)) $ansVal.value = to2(stu);
+
+    let ok=false;
+    if(isFinite(stu) && withinTolerance(stu, expected, tol)){
+      $markAns.textContent='✓';
+      $markAns.className='marker ok';
+      $fbAns.textContent = 'Correct.';
+      ok=true;
+    }else if(!isNaN(stu)){
+      $markAns.textContent='✗';
+      $markAns.className='marker no';
+      // Do NOT reveal the answer anywhere (per request)
+      if(currentQ.kind==='polyline'){
+        $fbAns.textContent = 'Not quite. Use gradient = (y₂ − y₁) / (x₂ − x₁) for the highlighted segment. Round to 2 dp.';
+      }else{
+        const v = currentQ.var || 'x';
+        $fbAns.textContent = `Not quite. Differentiate term-by-term (power rule), substitute ${v}=${currentQ.x0}, then round to 2 dp.`;
+      }
+    }else{
+      $markAns.textContent='✗';
+      $markAns.className='marker no';
+      $fbAns.textContent = 'Please enter a number (e.g. -3.00).';
+    }
+
+    // show extra visual cues after checking (no numeric slope shown)
+    drawGraph(currentQ, true);
+
+    idx++;
+    if(ok){ score++; correctSoFar++; }
+    $scoreTopVal.textContent = `${score} / ${idx}`;
+    $ansVal.disabled=true;
+    $nextBtn.disabled=false;
+
+    if(mode==='target' && correctSoFar>=target){ finish('Target achieved!'); return; }
+    if(idx % QUESTIONS.length === 0){ QUESTIONS = buildSet(BATCH); }
+  }
+
+  function nextQ(){ renderQ(); updateTop(); }
+
+  document.getElementById('checkBtn').addEventListener('click', checkCurrent);
+  document.getElementById('nextBtn').addEventListener('click', nextQ);
+  document.getElementById('newBtn').addEventListener('click', ()=>{ document.getElementById('startModal').style.display='flex'; });
+
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' && !$nextBtn.disabled){ nextQ(); }
+    else if(e.key==='Enter' && $nextBtn.disabled){ checkCurrent(); }
+  });
+
+  function updateModeFields(){
+    const modeEl = document.querySelector('input[name="mode"]:checked');
+    const modeVal = modeEl ? modeEl.value : 'timed';
+    document.getElementById('timedField').style.display = (modeVal==='timed') ? '' : 'none';
+    document.getElementById('targetField').style.display = (modeVal==='target') ? '' : 'none';
+  }
+  document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener('change', updateModeFields));
+
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    const nameInput = document.getElementById('nameInput');
+    nameInput.value = nameInput.value.trim();
+    nameStr = nameInput.value || 'Student';
+
+    const picked = document.querySelector('input[name="mode"]:checked');
+    mode = picked ? picked.value : 'timed';
+    unlimited = false;
+
+    if(mode==='timed'){
+      const tSel = parseInt(document.querySelector('input[name="tlimit"]:checked')?.value||'1200',10);
+      unlimited = (tSel===0);
+      timeLeft = unlimited ? 0 : tSel;
+    } else {
+      timeLeft = 0;
+    }
+
+    if(mode==='target'){
+      target = clamp(parseInt(document.getElementById('targetInput').value,10)||10,1,1000000);
+    } else { target = 0; }
+
+    document.getElementById('startModal').style.display='none';
+    document.getElementById('modeTxt').textContent = mode==='timed' ? 'Timed' : 'Target';
+    if(mode==='timed' && unlimited){ document.getElementById('timeTxt').textContent='—'; }
+    startWorksheet();
+  });
+
+  document.getElementById('restartBtn').addEventListener('click', ()=>{ document.getElementById('startModal').style.display='flex'; });
+  updateModeFields();
+
+  document.getElementById('fsBtn').addEventListener('click', ()=>{
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+    else{ document.exitFullscreen?.(); }
+  });
+  document.addEventListener('fullscreenchange', ()=>{
+    document.getElementById('fsBtn').textContent = document.fullscreenElement ? '✕ Exit full screen' : '⛶ Full screen';
+  });
+
+  document.getElementById('startModal').style.display='flex';
+});
+</script>
+</body>
+</html>
